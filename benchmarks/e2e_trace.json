@@ -1,0 +1,144 @@
+{
+  "taskId": 1001,
+  "nonce": 1,
+  "modelTier": "small",
+  "dims": [
+    4,
+    8,
+    4,
+    2
+  ],
+  "commitments": {
+    "cTheta": "10243297290647983794386581964130099981876150248002131094776344096442657006601",
+    "cX": "9469934072146482988590557144212465965641951370946625753308940341577706932295",
+    "cY": "12334529455613538691057142929064187837393905589173772474274778996235434531136"
+  },
+  "gatewayStep": {
+    "httpStatus": 200,
+    "canonicalDigest": "0x1097ba998828321935b468a37d359b22448e7ae568ef862f1c14cbc089f909e1",
+    "translatedCanonicalDigest": "0x1097ba998828321935b468a37d359b22448e7ae568ef862f1c14cbc089f909e1",
+    "digestMatch": true,
+    "sourceProtocol": "mcp",
+    "targetProtocol": "a2a",
+    "wireIn": {
+      "jsonrpc": "2.0",
+      "id": "e2e-msg-1",
+      "method": "tools/call",
+      "params": {
+        "name": "mlp_small_inference",
+        "arguments": {
+          "tier": "small",
+          "model": "mlp-small-v1",
+          "note": "e2e-trace"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/version": "2026-07-28",
+          "io.verifiable_mas/security": {
+            "message_id": "e2e-msg-1",
+            "correlation_id": "e2e-corr-1",
+            "agent_id": "agent-alpha-01",
+            "recipient_id": "agent-beta-02",
+            "task_id": 1001,
+            "nonce": 1,
+            "created_at": 1798021382,
+            "expiry": 1798024982,
+            "source_protocol": "mcp",
+            "capability": "mlp_small_inference",
+            "content_type": "application/json",
+            "model_id": "mlp-small-v1",
+            "model_version": 1,
+            "circuit_id": "mlp-small-v1",
+            "model_commitment": "10243297290647983794386581964130099981876150248002131094776344096442657006601",
+            "input_commitment": "9469934072146482988590557144212465965641951370946625753308940341577706932295",
+            "output_commitment": "12334529455613538691057142929064187837393905589173772474274778996235434531136",
+            "proof_ref": "local://build/small/proof.json",
+            "verification_status": "pending",
+            "tx_ref": null,
+            "signer_address": "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23",
+            "signature": "0xfadd7c140b2762fca3472a6b76d6bf86da28b33db38863a9de9a96465964b8036a55ca025cf4b6e3a43013bf84c658860429d02a0994cf48093377e555de0f701b"
+          }
+        }
+      }
+    },
+    "wireOut": {
+      "jsonrpc": "2.0",
+      "id": "e2e-msg-1",
+      "method": "SendMessage",
+      "headers": {
+        "A2A-Version": "1.0.0"
+      },
+      "params": {
+        "task": {
+          "id": "1001",
+          "contextId": "e2e-corr-1",
+          "status": {
+            "state": "TASK_STATE_SUBMITTED"
+          },
+          "message": {
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "data": {
+                  "tier": "small",
+                  "model": "mlp-small-v1",
+                  "note": "e2e-trace"
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "verifiable_mas": {
+              "message_id": "e2e-msg-1",
+              "correlation_id": "e2e-corr-1",
+              "agent_id": "agent-alpha-01",
+              "recipient_id": "agent-beta-02",
+              "task_id": 1001,
+              "nonce": 1,
+              "created_at": 1798021382,
+              "expiry": 1798024982,
+              "source_protocol": "mcp",
+              "capability": "mlp_small_inference",
+              "content_type": "application/json",
+              "model_id": "mlp-small-v1",
+              "model_version": 1,
+              "circuit_id": "mlp-small-v1",
+              "model_commitment": "10243297290647983794386581964130099981876150248002131094776344096442657006601",
+              "input_commitment": "9469934072146482988590557144212465965641951370946625753308940341577706932295",
+              "output_commitment": "12334529455613538691057142929064187837393905589173772474274778996235434531136",
+              "proof_ref": "local://build/small/proof.json",
+              "verification_status": "pending",
+              "tx_ref": null,
+              "signer_address": "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23",
+              "signature": "0xfadd7c140b2762fca3472a6b76d6bf86da28b33db38863a9de9a96465964b8036a55ca025cf4b6e3a43013bf84c658860429d02a0994cf48093377e555de0f701b"
+            }
+          }
+        }
+      }
+    },
+    "signaturePreserved": true
+  },
+  "onChainStep": {
+    "network": "Hardhat local EVM (chainId 31337)",
+    "registryAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "verifierAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "txHash": "0xf566987fd9c71566c6d7bb3702364339f51160e84ee4e3f047c09c1b7e65f09f",
+    "blockNumber": 7,
+    "gasUsed": 365744,
+    "taskAuthDigest": "0x919b127e2aac7eae3882486d7086e42bfca07b9965eddd1fafc5f5bf9dfb353b",
+    "requesterAddress": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "eventName": "InferenceVerified",
+    "eventAgentId": "0xa54acb1575586640a649fdbbfa323e2e7731108ba09a3c7804e89843f0956880",
+    "eventTaskId": 1001,
+    "eventNonce": 1,
+    "eventCy": "12334529455613538691057142929064187837393905589173772474274778996235434531136",
+    "updatedReputationScore": 66
+  },
+  "consumerStep": {
+    "recomputedCy": "12334529455613538691057142929064187837393905589173772474274778996235434531136",
+    "matchesEventCy": true,
+    "dequantizedOutput": [
+      -0.546875,
+      0.0625
+    ]
+  }
+}

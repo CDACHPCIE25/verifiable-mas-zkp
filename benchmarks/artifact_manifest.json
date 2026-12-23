@@ -16,8 +16,8 @@
     "phase2Command": "node scripts/setup_tiers.mjs --tier all (snarkjs zKey.newZKey -> zKey.contribute('LocalPhase2', 'verifiable-mas-zkp-<tier>-seed') -> zKey.exportVerificationKey)"
   },
   "sourceInventory": {
-    "totalFiles": 29,
-    "totalNonEmptyLoc": 4755,
+    "totalFiles": 31,
+    "totalNonEmptyLoc": 5119,
     "byCategory": {
       "circom": {
         "files": 5,
@@ -39,12 +39,13 @@
         ]
       },
       "ml_and_scripts": {
-        "files": 10,
-        "nonEmptyLoc": 1065,
+        "files": 11,
+        "nonEmptyLoc": 1284,
         "paths": [
           "python_ref/__init__.py",
           "python_ref/quantized_mlp.py",
           "scripts/bench_ablation_packing.mjs",
+          "scripts/demo_e2e_trace.js",
           "scripts/deploy_sepolia.js",
           "scripts/generate_batch_proofs.mjs",
           "scripts/generate_witness_inputs.py",
@@ -65,19 +66,20 @@
         ]
       },
       "benchmarks": {
-        "files": 5,
-        "nonEmptyLoc": 1105,
+        "files": 6,
+        "nonEmptyLoc": 1179,
         "paths": [
           "benchmarks/bench_interop.py",
           "benchmarks/bench_quantization.py",
           "benchmarks/bench_zk.mjs",
           "benchmarks/generate_manifest.py",
+          "benchmarks/measure_layer_ranges.py",
           "benchmarks/plot_benchmarks.py"
         ]
       },
       "tests": {
         "files": 3,
-        "nonEmptyLoc": 852,
+        "nonEmptyLoc": 923,
         "paths": [
           "tests/contracts/VerifiableInference.test.js",
           "tests/test_interop.py",

@@ -634,4 +634,81 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
       };
     }
   });
+
+  it("rejects invalid proofs at every position (0..9) in N=10 batches plus consumed nonce, bad sig, and expired item", async function () {
+    const makeSignedBatch = async (agentId, version, proofsSlice, expiry = 0, signer = requester) => {
+      const out = [];
+      for (const p of proofsSlice) {
+        out.push(await buildSignedProof(verifier, signer, agentId, version, p, expiry));
+      }
+      return out;
+    };
+
+    // 1. Tampered c_y at EVERY position k = 0..9 in an N=10 batch
+    for (let badIdx = 0; badIdx < 10; badIdx++) {
+      const agentK = ethers.keccak256(ethers.toUtf8Bytes(`agent-n10-bad-${badIdx}`));
+      await (await registry.registerAgent(agentK, PUBKEY_HASH, ["inference"])).wait();
+      await (
+        await registry.registerModel(agentK, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)
+      ).wait();
+
+      const items = await makeSignedBatch(agentK, 1, batchProofs.proofs.slice(0, 10));
+      items[badIdx].pubSignals = [...items[badIdx].pubSignals];
+      items[badIdx].pubSignals[2] = (
+        BigInt(items[badIdx].pubSignals[2]) + 1n
+      ).toString();
+      await expect(verifier.batchVerify(items)).to.be.revertedWithCustomError(
+        verifier,
+        "InvalidProof"
+      );
+      expect(await verifier.usedNonces(agentK, items[0].pubSignals[4])).to.equal(false);
+    }
+
+    // 2. Previously consumed nonce inside a batch
+    const usedAgent = ethers.keccak256(ethers.toUtf8Bytes("agent-n10-consumed"));
+    await (await registry.registerAgent(usedAgent, PUBKEY_HASH, ["inference"])).wait();
+    await (
+      await registry.registerModel(usedAgent, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)
+    ).wait();
+    const first = await buildSignedProof(verifier, requester, usedAgent, 1, batchProofs.proofs[0], 0);
+    await (await verifier.verifyInference(first)).wait();
+    const withUsed = await makeSignedBatch(usedAgent, 1, batchProofs.proofs.slice(0, 3));
+    await expect(verifier.batchVerify(withUsed)).to.be.revertedWithCustomError(
+      verifier,
+      "ReplayNonce"
+    );
+
+    // 3. Invalid requester signature on one element in a batch
+    const badSigAgent = ethers.keccak256(ethers.toUtf8Bytes("agent-n10-badsig"));
+    await (await registry.registerAgent(badSigAgent, PUBKEY_HASH, ["inference"])).wait();
+    await (
+      await registry.registerModel(badSigAgent, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)
+    ).wait();
+    const badSigBatch = await makeSignedBatch(badSigAgent, 1, batchProofs.proofs.slice(0, 3));
+    badSigBatch[2].requesterSig = await signTaskAuth(
+      verifier,
+      attacker,
+      badSigAgent,
+      1,
+      batchProofs.proofs[2].pubSignals,
+      0
+    );
+    await expect(verifier.batchVerify(badSigBatch)).to.be.revertedWithCustomError(
+      verifier,
+      "InvalidRequesterAuthorization"
+    );
+
+    // 4. Expired item inside a batch
+    const expAgent = ethers.keccak256(ethers.toUtf8Bytes("agent-n10-expired"));
+    await (await registry.registerAgent(expAgent, PUBKEY_HASH, ["inference"])).wait();
+    await (
+      await registry.registerModel(expAgent, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)
+    ).wait();
+    const expBatch = await makeSignedBatch(expAgent, 1, batchProofs.proofs.slice(0, 3));
+    expBatch[1] = await buildSignedProof(verifier, requester, expAgent, 1, batchProofs.proofs[1], 1);
+    await expect(verifier.batchVerify(expBatch)).to.be.revertedWithCustomError(
+      verifier,
+      "ExpiredTask"
+    );
+  });
 });

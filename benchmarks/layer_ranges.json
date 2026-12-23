@@ -1,0 +1,160 @@
+{
+  "scaleExponent": 8,
+  "scaleFactor": 256,
+  "reluBound": 16777216,
+  "tiers": {
+    "small": {
+      "tier": "small",
+      "dims": [
+        4,
+        8,
+        4,
+        2
+      ],
+      "samplesEvaluated": 101,
+      "layers": [
+        {
+          "layer": 1,
+          "dims": "4->8",
+          "maxAbsW": 388,
+          "maxAbsB": 43,
+          "maxAbsInputOrAct": 384,
+          "maxAbsAcc": 208039,
+          "maxAbsZ": 813,
+          "maxAbsOut": 769,
+          "zLimit": 16777216,
+          "zHeadroomPct": 100.0,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        },
+        {
+          "layer": 2,
+          "dims": "8->4",
+          "maxAbsW": 215,
+          "maxAbsB": 35,
+          "maxAbsInputOrAct": 769,
+          "maxAbsAcc": 142025,
+          "maxAbsZ": 555,
+          "maxAbsOut": 516,
+          "zLimit": 16777216,
+          "zHeadroomPct": 100.0,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        },
+        {
+          "layer": 3,
+          "dims": "4->2",
+          "maxAbsW": 120,
+          "maxAbsB": 46,
+          "maxAbsInputOrAct": 516,
+          "maxAbsAcc": 42723,
+          "maxAbsZ": 167,
+          "maxAbsOut": 167,
+          "zLimit": 16777216,
+          "zHeadroomPct": 100.0,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        }
+      ]
+    },
+    "medium": {
+      "tier": "medium",
+      "dims": [
+        8,
+        16,
+        16,
+        4
+      ],
+      "samplesEvaluated": 101,
+      "layers": [
+        {
+          "layer": 1,
+          "dims": "8->16",
+          "maxAbsW": 274,
+          "maxAbsB": 112,
+          "maxAbsInputOrAct": 384,
+          "maxAbsAcc": 213692,
+          "maxAbsZ": 835,
+          "maxAbsOut": 818,
+          "zLimit": 16777216,
+          "zHeadroomPct": 100.0,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        },
+        {
+          "layer": 2,
+          "dims": "16->16",
+          "maxAbsW": 263,
+          "maxAbsB": 90,
+          "maxAbsInputOrAct": 818,
+          "maxAbsAcc": 188488,
+          "maxAbsZ": 736,
+          "maxAbsOut": 736,
+          "zLimit": 16777216,
+          "zHeadroomPct": 100.0,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        },
+        {
+          "layer": 3,
+          "dims": "16->4",
+          "maxAbsW": 235,
+          "maxAbsB": 55,
+          "maxAbsInputOrAct": 736,
+          "maxAbsAcc": 138568,
+          "maxAbsZ": 541,
+          "maxAbsOut": 541,
+          "zLimit": 16777216,
+          "zHeadroomPct": 100.0,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        }
+      ]
+    },
+    "large": {
+      "tier": "large",
+      "dims": [
+        16,
+        32,
+        32,
+        8
+      ],
+      "samplesEvaluated": 101,
+      "layers": [
+        {
+          "layer": 1,
+          "dims": "16->32",
+          "maxAbsW": 268,
+          "maxAbsB": 92,
+          "maxAbsInputOrAct": 384,
+          "maxAbsAcc": 333483,
+          "maxAbsZ": 1303,
+          "maxAbsOut": 1096,
+          "zLimit": 16777216,
+          "zHeadroomPct": 99.99,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        },
+        {
+          "layer": 2,
+          "dims": "32->32",
+          "maxAbsW": 233,
+          "maxAbsB": 90,
+          "maxAbsInputOrAct": 1096,
+          "maxAbsAcc": 391992,
+          "maxAbsZ": 1531,
+          "maxAbsOut": 1531,
+          "zLimit": 16777216,
+          "zHeadroomPct": 99.99,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        },
+        {
+          "layer": 3,
+          "dims": "32->8",
+          "maxAbsW": 187,
+          "maxAbsB": 54,
+          "maxAbsInputOrAct": 1531,
+          "maxAbsAcc": 314344,
+          "maxAbsZ": 1227,
+          "maxAbsOut": 1227,
+          "zLimit": 16777216,
+          "zHeadroomPct": 99.99,
+          "note": "Observed over fixed model (seed=42) and 101 inputs (witness seed + 100 Uniform(-1.5,1.5), seed=2026)"
+        }
+      ]
+    }
+  }
+}

@@ -35,7 +35,7 @@ plt.rcParams.update(
 def plot_architecture() -> str:
     """Create fig1_arch.pdf: clean 5-layer vector architecture diagram with math typography."""
     fig, ax = plt.subplots(figsize=(7.05, 3.35), dpi=600)
-    ax.set_xlim(0, 100)
+    ax.set_xlim(0, 110)
     ax.set_ylim(0, 56)
     ax.axis("off")
 
@@ -77,7 +77,7 @@ def plot_architecture() -> str:
         ),
     ]
 
-    box_x, box_w, box_h = 6, 88, 7.2
+    box_x, box_w, box_h = 4, 92, 7.2
     for idx, (y, edge, fill, title, subtitle) in enumerate(layers):
         rect = FancyBboxPatch(
             (box_x, y),
@@ -115,7 +115,7 @@ def plot_architecture() -> str:
             subtitle,
             va="center",
             ha="left",
-            fontsize=6.55,
+            fontsize=6.15,
             color="#222222",
         )
         if idx < len(layers) - 1:
@@ -131,14 +131,14 @@ def plot_architecture() -> str:
             ax.add_patch(arr)
 
     # Side bracket note for privacy boundary
-    ax.plot([95.8, 97.2, 97.2, 95.8], [32.7, 32.7, 25.5, 25.5], color="#c0392b", linewidth=1.0)
+    ax.plot([97.5, 99.0, 99.0, 97.5], [32.7, 32.7, 25.5, 25.5], color="#c0392b", linewidth=1.0)
     ax.text(
-        98.2,
+        100.0,
         29.1,
         "Private\nwitness\n" + r"$(\theta, x)$",
         va="center",
         ha="left",
-        fontsize=6.5,
+        fontsize=6.4,
         color="#c0392b",
         fontweight="bold",
     )
@@ -153,7 +153,7 @@ def plot_architecture() -> str:
 
     os.makedirs(PLOTS_DIR, exist_ok=True)
     out_pdf = os.path.join(PLOTS_DIR, "fig1_arch.pdf")
-    fig.savefig(out_pdf, format="pdf", bbox_inches="tight", pad_inches=0.06)
+    fig.savefig(out_pdf, format="pdf", bbox_inches="tight", pad_inches=0.14)
     plt.close(fig)
 
     if os.path.isdir(TEX_DIR):
