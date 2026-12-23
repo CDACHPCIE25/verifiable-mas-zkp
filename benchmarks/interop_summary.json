@@ -1,0 +1,290 @@
+{
+  "trialsPerSeries": 100,
+  "failures": 0,
+  "conformanceMatrix16": {
+    "totalPairs": 16,
+    "passedPairs": 16,
+    "matrix": [
+      {
+        "pair": "mcp->mcp",
+        "kind": "identity",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "mcp->a2a",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "mcp->acp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "mcp->anp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "a2a->mcp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "a2a->a2a",
+        "kind": "identity",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "a2a->acp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "a2a->anp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "acp->mcp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "acp->a2a",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "acp->acp",
+        "kind": "identity",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "acp->anp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "anp->mcp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "anp->a2a",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "anp->acp",
+        "kind": "cross",
+        "httpStatus": 200,
+        "passed": true
+      },
+      {
+        "pair": "anp->anp",
+        "kind": "identity",
+        "httpStatus": 200,
+        "passed": true
+      }
+    ]
+  },
+  "nativeDirect": {
+    "mcp": {
+      "n": 100,
+      "median": 8.28,
+      "iqr": 0.956,
+      "p25": 7.993,
+      "p75": 8.949,
+      "p95": 10.793,
+      "mean": 8.724,
+      "std": 1.679
+    },
+    "a2a": {
+      "n": 100,
+      "median": 8.38,
+      "iqr": 0.99,
+      "p25": 8.133,
+      "p75": 9.122,
+      "p95": 11.741,
+      "mean": 8.936,
+      "std": 1.45
+    },
+    "acp": {
+      "n": 100,
+      "median": 8.405,
+      "iqr": 0.837,
+      "p25": 8.066,
+      "p75": 8.903,
+      "p95": 10.971,
+      "mean": 8.711,
+      "std": 0.971
+    },
+    "anp": {
+      "n": 100,
+      "median": 8.31,
+      "iqr": 1.043,
+      "p25": 7.938,
+      "p75": 8.98,
+      "p95": 11.162,
+      "mean": 8.776,
+      "std": 1.502
+    }
+  },
+  "gatewayTranslation": {
+    "mcp->a2a": {
+      "n": 100,
+      "median": 8.246,
+      "iqr": 1.158,
+      "p25": 7.831,
+      "p75": 8.989,
+      "p95": 11.24,
+      "mean": 8.589,
+      "std": 1.167
+    },
+    "a2a->anp": {
+      "n": 100,
+      "median": 8.359,
+      "iqr": 0.962,
+      "p25": 8.069,
+      "p75": 9.031,
+      "p95": 10.998,
+      "mean": 8.779,
+      "std": 1.105
+    },
+    "acp->a2a": {
+      "n": 100,
+      "median": 8.267,
+      "iqr": 0.757,
+      "p25": 8.031,
+      "p75": 8.788,
+      "p95": 10.937,
+      "mean": 8.612,
+      "std": 0.967
+    },
+    "anp->mcp": {
+      "n": 100,
+      "median": 8.41,
+      "iqr": 0.785,
+      "p25": 8.054,
+      "p75": 8.839,
+      "p95": 11.038,
+      "mean": 8.68,
+      "std": 1.072
+    }
+  },
+  "overheadSummary": {
+    "mcp->a2a": {
+      "directMedianMs": 8.28,
+      "gatewayMedianMs": 8.246,
+      "deltaTransMs": -0.034,
+      "overheadPct": -0.41,
+      "pairedMedianDeltaMs": -0.262,
+      "pairedIqrMs": 1.04,
+      "bootstrapCi95LowMs": -0.39,
+      "bootstrapCi95HighMs": 0.082,
+      "spansZero": true
+    },
+    "a2a->anp": {
+      "directMedianMs": 8.38,
+      "gatewayMedianMs": 8.359,
+      "deltaTransMs": -0.021,
+      "overheadPct": -0.25,
+      "pairedMedianDeltaMs": -0.036,
+      "pairedIqrMs": 1.215,
+      "bootstrapCi95LowMs": -0.236,
+      "bootstrapCi95HighMs": 0.11,
+      "spansZero": true
+    },
+    "acp->a2a": {
+      "directMedianMs": 8.405,
+      "gatewayMedianMs": 8.267,
+      "deltaTransMs": -0.138,
+      "overheadPct": -1.64,
+      "pairedMedianDeltaMs": -0.073,
+      "pairedIqrMs": 0.818,
+      "bootstrapCi95LowMs": -0.239,
+      "bootstrapCi95HighMs": 0.02,
+      "spansZero": true
+    },
+    "anp->mcp": {
+      "directMedianMs": 8.31,
+      "gatewayMedianMs": 8.41,
+      "deltaTransMs": 0.1,
+      "overheadPct": 1.2,
+      "pairedMedianDeltaMs": 0.088,
+      "pairedIqrMs": 1.021,
+      "bootstrapCi95LowMs": -0.052,
+      "bootstrapCi95HighMs": 0.278,
+      "spansZero": true
+    }
+  },
+  "overallMedianDirectMs": 8.345,
+  "overallMedianGatewayMs": 8.313,
+  "concurrentThroughput": {
+    "totalRequestsPerRun": 200,
+    "concurrency": 16,
+    "runs": 5,
+    "totalFailures": 0,
+    "medianThroughputReqPerSec": 108.24,
+    "iqrThroughputReqPerSec": 0.25,
+    "medianP50LatencyMs": 144.271,
+    "medianP95LatencyMs": 160.996,
+    "perRun": [
+      {
+        "run": 1,
+        "failures": 0,
+        "elapsedSec": 1.844,
+        "throughputReqPerSec": 108.46,
+        "p50LatencyMs": 140.654,
+        "p95LatencyMs": 160.996
+      },
+      {
+        "run": 2,
+        "failures": 0,
+        "elapsedSec": 1.8478,
+        "throughputReqPerSec": 108.24,
+        "p50LatencyMs": 144.769,
+        "p95LatencyMs": 167.938
+      },
+      {
+        "run": 3,
+        "failures": 0,
+        "elapsedSec": 1.8067,
+        "throughputReqPerSec": 110.7,
+        "p50LatencyMs": 140.932,
+        "p95LatencyMs": 156.917
+      },
+      {
+        "run": 4,
+        "failures": 0,
+        "elapsedSec": 1.9237,
+        "throughputReqPerSec": 103.97,
+        "p50LatencyMs": 146.855,
+        "p95LatencyMs": 181.413
+      },
+      {
+        "run": 5,
+        "failures": 0,
+        "elapsedSec": 1.8483,
+        "throughputReqPerSec": 108.21,
+        "p50LatencyMs": 144.271,
+        "p95LatencyMs": 154.975
+      }
+    ]
+  }
+}

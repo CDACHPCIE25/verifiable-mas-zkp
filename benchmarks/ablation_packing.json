@@ -1,0 +1,65 @@
+{
+  "tier": "small",
+  "dims": [
+    4,
+    8,
+    4,
+    2
+  ],
+  "params": 86,
+  "trialsPerVariant": 30,
+  "poseidonPermutationCalls": {
+    "packed": {
+      "theta": 1,
+      "x": 1,
+      "y": 1,
+      "total": 3
+    },
+    "unpacked": {
+      "theta": 6,
+      "x": 1,
+      "y": 1,
+      "total": 8
+    },
+    "thetaCallReductionFactor": 6
+  },
+  "packed": {
+    "variant": "packed_8_per_elem",
+    "constraints": 3352,
+    "vars": 3330,
+    "zkeyBytes": 2570081,
+    "totalProveMs": {
+      "n": 30,
+      "median": 415.802,
+      "iqr": 51.454,
+      "p95": 530.611
+    },
+    "verifyMs": {
+      "n": 30,
+      "median": 14.864,
+      "iqr": 3.152,
+      "p95": 20.966
+    }
+  },
+  "unpacked": {
+    "variant": "unpacked_1_per_elem",
+    "constraints": 6526,
+    "vars": 6504,
+    "zkeyBytes": 7967537,
+    "totalProveMs": {
+      "n": 30,
+      "median": 747.749,
+      "iqr": 33.75,
+      "p95": 813.426
+    },
+    "verifyMs": {
+      "n": 30,
+      "median": 14.538,
+      "iqr": 2.929,
+      "p95": 19.176
+    }
+  },
+  "constraintReductionAbsolute": 3174,
+  "constraintReductionPct": 48.64,
+  "proveSpeedupFactor": 1.8
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Hardhat
+node_modules/
+cache/
+artifacts/
+typechain-types/
+.hardhat-cache/
+
+# ZK build artifacts & trusted setup files (large / generated)
+build/
+*.ptau
+*.zkey
+*.r1cs
+*.wasm
+*.wtns
+*.sym
+
+# Secrets & local notes/tools
+.env
+*.key
+begin.txt
+tools/

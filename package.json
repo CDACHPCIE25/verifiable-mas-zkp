@@ -1,0 +1,24 @@
+{
+  "name": "verifiable-mas-zkp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Companion implementation for Verifiable Multi-Agent Artificial Intelligence Systems Using Blockchain and Zero-Knowledge Proofs",
+  "scripts": {
+    "compile:small": "circom circuits/small.circom --O2 --r1cs --wasm --sym -o build/small -l node_modules",
+    "compile:medium": "circom circuits/medium.circom --O2 --r1cs --wasm --sym -o build/medium -l node_modules",
+    "compile:large": "circom circuits/large.circom --O2 --r1cs --wasm --sym -o build/large -l node_modules",
+    "compile:contracts": "node scripts/hh.mjs compile",
+    "test:contracts": "node scripts/hh.mjs test",
+    "test:python": ".venv\\Scripts\\python.exe -m pytest tests -v"
+  },
+  "dependencies": {
+    "circomlib": "^2.0.5",
+    "circomlibjs": "^0.1.7",
+    "snarkjs": "^0.7.5"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.0"
+  }
+}

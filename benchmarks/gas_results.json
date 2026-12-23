@@ -1,0 +1,50 @@
+{
+  "compiler": "solc 0.8.20 (optimizer: 200 runs, evmVersion: paris)",
+  "network": "Hardhat local EVM (chainId 31337)",
+  "taskAuthDomain": "0x4624bce0800e8940254a1046f0e759ef49ad5d2ef8f86d539f940f5eb7934267",
+  "calldataBreakdown": {
+    "innerProofOnlyBytes": 256,
+    "innerFivePublicSignalsBytes": 160,
+    "innerProofPlusSignalsBytes": 416,
+    "groth16VerifyProofWithSelectorBytes": 420,
+    "verifyInferenceWrapperTotalTxDataBytes": 740
+  },
+  "operations": {
+    "registerAgent": 161016,
+    "registerModel": 101140,
+    "groth16VerifyProofEstimateGas": 242505,
+    "readReputationEstimateGas": 25052,
+    "verifyInference_small": 365756,
+    "verifyInference_medium": 365776,
+    "verifyInference_large": 365752,
+    "recordDisputedOutcome": 32215,
+    "revokeAgent": 31110,
+    "verifyInference_single_baseline": 365744
+  },
+  "batchComparison": {
+    "N_1": {
+      "count": 1,
+      "batchTotalGas": 369126,
+      "batchGasPerProof": 369126,
+      "separateSingleTotalGas": 365744,
+      "savingsPct": -0.92,
+      "batchCalldataBytes": 804
+    },
+    "N_5": {
+      "count": 5,
+      "batchTotalGas": 795824,
+      "batchGasPerProof": 159164.8,
+      "separateSingleTotalGas": 1828720,
+      "savingsPct": 56.48,
+      "batchCalldataBytes": 3748
+    },
+    "N_10": {
+      "count": 10,
+      "batchTotalGas": 1305585,
+      "batchGasPerProof": 130558.5,
+      "separateSingleTotalGas": 3657440,
+      "savingsPct": 64.3,
+      "batchCalldataBytes": 7428
+    }
+  }
+}

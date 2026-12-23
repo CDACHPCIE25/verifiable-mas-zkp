@@ -1,0 +1,143 @@
+{
+  "repositoryName": "verifiable-mas-zkp",
+  "publicUrl": "https://github.com/CDACHPCIE25/verifiable-mas-zkp",
+  "releaseTag": "v1.0.0",
+  "toolchain": {
+    "circom": "2.2.3 (--O2 optimization)",
+    "snarkjs": "0.7.5 (Groth16, BN254 / bn128)",
+    "solidity": "0.8.20 (Hardhat, optimizer 200 runs, evmVersion: paris)",
+    "pythonVenv": "Python 3.10.11"
+  },
+  "powersOfTauSetup": {
+    "file": "build/ptau/pot16_final.ptau",
+    "power": 16,
+    "maxConstraints": 65536,
+    "warning": "Local deterministic single-contributor setup for reproducible benchmarking only; NOT production multiparty ceremony security.",
+    "phase2Command": "node scripts/setup_tiers.mjs --tier all (snarkjs zKey.newZKey -> zKey.contribute('LocalPhase2', 'verifiable-mas-zkp-<tier>-seed') -> zKey.exportVerificationKey)"
+  },
+  "sourceInventory": {
+    "totalFiles": 29,
+    "totalNonEmptyLoc": 4755,
+    "byCategory": {
+      "circom": {
+        "files": 5,
+        "nonEmptyLoc": 446,
+        "paths": [
+          "circuits/large.circom",
+          "circuits/medium.circom",
+          "circuits/mlp_inference.circom",
+          "circuits/small.circom",
+          "circuits/small_unpacked.circom"
+        ]
+      },
+      "solidity": {
+        "files": 2,
+        "nonEmptyLoc": 679,
+        "paths": [
+          "contracts/AgentRegistry.sol",
+          "contracts/InferenceVerifier.sol"
+        ]
+      },
+      "ml_and_scripts": {
+        "files": 10,
+        "nonEmptyLoc": 1065,
+        "paths": [
+          "python_ref/__init__.py",
+          "python_ref/quantized_mlp.py",
+          "scripts/bench_ablation_packing.mjs",
+          "scripts/deploy_sepolia.js",
+          "scripts/generate_batch_proofs.mjs",
+          "scripts/generate_witness_inputs.py",
+          "scripts/hh.mjs",
+          "scripts/run_tier_zk.mjs",
+          "scripts/setup_tiers.mjs",
+          "scripts/verify_output_opening.mjs"
+        ]
+      },
+      "interop": {
+        "files": 4,
+        "nonEmptyLoc": 608,
+        "paths": [
+          "interop/__init__.py",
+          "interop/adapters.py",
+          "interop/envelope.py",
+          "interop/gateway.py"
+        ]
+      },
+      "benchmarks": {
+        "files": 5,
+        "nonEmptyLoc": 1105,
+        "paths": [
+          "benchmarks/bench_interop.py",
+          "benchmarks/bench_quantization.py",
+          "benchmarks/bench_zk.mjs",
+          "benchmarks/generate_manifest.py",
+          "benchmarks/plot_benchmarks.py"
+        ]
+      },
+      "tests": {
+        "files": 3,
+        "nonEmptyLoc": 852,
+        "paths": [
+          "tests/contracts/VerifiableInference.test.js",
+          "tests/test_interop.py",
+          "tests/test_quantized_mlp.py"
+        ]
+      }
+    }
+  },
+  "sha256": {
+    "circuits/mlp_inference.circom": {
+      "bytes": 10040,
+      "sha256": "a64df85cb15a6794c4e8468cd273bd1375c485f3deb3129dcd4e3bdf36da1e38"
+    },
+    "circuits/small.circom": {
+      "bytes": 220,
+      "sha256": "6c59b2922d22c9aaa07af7e15729e5f0cc48f00dc30d64e0da8a09dd87096188"
+    },
+    "circuits/medium.circom": {
+      "bytes": 226,
+      "sha256": "15378806b29086cfe51437615c7d331f2625813282e2d14ab335a98144ac6e80"
+    },
+    "circuits/large.circom": {
+      "bytes": 229,
+      "sha256": "36e9aa91a3a25ea40742d72155e58c36355c8a6b54b8df4b10f2d76cb5a2a571"
+    },
+    "circuits/small_unpacked.circom": {
+      "bytes": 3588,
+      "sha256": "a7f9d6666b5a741b88a10b8f416236e7d590f2191e1fe57532ecf096f1486f60"
+    },
+    "contracts/AgentRegistry.sol": {
+      "bytes": 7868,
+      "sha256": "1433ba82ec09db81e562c5d63aabdd99b344fd816c0bcf8e109e14c71e264246"
+    },
+    "contracts/InferenceVerifier.sol": {
+      "bytes": 17205,
+      "sha256": "19948aa90cbf53e28179e2deaee8091f5a48546467d333fc699d35c9776d2a69"
+    },
+    "contracts/Groth16Verifier.sol": {
+      "bytes": 8613,
+      "sha256": "7db68ba0cbd9962594ee1c95f20ba44a79e12b5134f7cc6996e0cb7173b02748"
+    },
+    "build/ptau/pot16_final.ptau": {
+      "bytes": 75498922,
+      "sha256": "c7984c50a222c1b8f4fb19fbeb14ad89d61208a339bee8e138075d261ee3b8c8"
+    },
+    "build/small/verification_key.json": {
+      "bytes": 3937,
+      "sha256": "da35c099f7365f29aabdc9f149df0158af740b92f69b60928c8f0ed956f3fb46"
+    },
+    "build/medium/verification_key.json": {
+      "bytes": 3938,
+      "sha256": "c55f865e1885d6b566ee89855d27f96730becbab5b1ec2a8f8408adfe9175975"
+    },
+    "build/large/verification_key.json": {
+      "bytes": 3939,
+      "sha256": "b6889c5c68bf24142f98cee4d9120dad68aabc1a3473c2f0abd7a239d3486aae"
+    },
+    "build/small_unpacked/verification_key.json": {
+      "bytes": 3934,
+      "sha256": "241597018b777b717816ec6224b0998af9c1458351ff4f0a45e8584446850ffb"
+    }
+  }
+}

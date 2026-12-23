@@ -1,0 +1,114 @@
+{
+  "scaleExponent": 8,
+  "scaleFactor": 256,
+  "roundingRule": "round-half-to-even (numpy.rint) for quantization; exact floored division by 256 in forward pass",
+  "syntheticDistribution": "weights: seed=42; inputs: Uniform(-1.5, 1.5), seed=2026",
+  "irisSmallEvaluation": {
+    "dataset": "sklearn.datasets.load_iris (binary: Setosa vs non-Setosa; linearly separable sanity check)",
+    "split": "stratified 70/30 train/test split (105 train, 45 test)",
+    "randomSeed": 42,
+    "preprocessing": "StandardScaler fit on training split only",
+    "classifier": "sklearn MLPClassifier(hidden_layer_sizes=(8,4), activation='relu', max_iter=2500, random_state=42)",
+    "outputHeadMapping": "2-logit head [-w_out, +w_out] from binary single-logit output",
+    "dims": [
+      4,
+      8,
+      4,
+      2
+    ],
+    "testSamples": 45,
+    "float32Accuracy": 1.0,
+    "fixedPointAccuracy": 1.0,
+    "predictionAgreement": 1.0,
+    "meanMaxAbsError": 0.005855,
+    "maxAbsError": 0.015905
+  },
+  "syntheticTierParity": {
+    "small": {
+      "dims": [
+        4,
+        8,
+        4,
+        2
+      ],
+      "samples": 100,
+      "argmaxAgreement": 1.0,
+      "meanMaxAbsError": 0.004573,
+      "p95MaxAbsError": 0.008386,
+      "worstMaxAbsError": 0.009538
+    },
+    "medium": {
+      "dims": [
+        8,
+        16,
+        16,
+        4
+      ],
+      "samples": 100,
+      "argmaxAgreement": 1.0,
+      "meanMaxAbsError": 0.010012,
+      "p95MaxAbsError": 0.015781,
+      "worstMaxAbsError": 0.020026
+    },
+    "large": {
+      "dims": [
+        16,
+        32,
+        32,
+        8
+      ],
+      "samples": 100,
+      "argmaxAgreement": 1.0,
+      "meanMaxAbsError": 0.015992,
+      "p95MaxAbsError": 0.027267,
+      "worstMaxAbsError": 0.041698
+    }
+  },
+  "plaintextInferenceBaseline": {
+    "small": {
+      "dims": [
+        4,
+        8,
+        4,
+        2
+      ],
+      "trials": 100,
+      "float32MedianMs": 0.0065,
+      "float32IqrMs": 0.0002,
+      "float32P95Ms": 0.0069,
+      "fixedPointMedianMs": 0.0238,
+      "fixedPointIqrMs": 0.0009,
+      "fixedPointP95Ms": 0.0251
+    },
+    "medium": {
+      "dims": [
+        8,
+        16,
+        16,
+        4
+      ],
+      "trials": 100,
+      "float32MedianMs": 0.0068,
+      "float32IqrMs": 0.0003,
+      "float32P95Ms": 0.0086,
+      "fixedPointMedianMs": 0.08,
+      "fixedPointIqrMs": 0.0032,
+      "fixedPointP95Ms": 0.0863
+    },
+    "large": {
+      "dims": [
+        16,
+        32,
+        32,
+        8
+      ],
+      "trials": 100,
+      "float32MedianMs": 0.0072,
+      "float32IqrMs": 0.0016,
+      "float32P95Ms": 0.0163,
+      "fixedPointMedianMs": 0.2366,
+      "fixedPointIqrMs": 0.0101,
+      "fixedPointP95Ms": 0.4064
+    }
+  }
+}
