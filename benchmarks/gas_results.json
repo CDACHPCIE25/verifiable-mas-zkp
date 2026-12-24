@@ -7,44 +7,44 @@
     "innerFivePublicSignalsBytes": 160,
     "innerProofPlusSignalsBytes": 416,
     "groth16VerifyProofWithSelectorBytes": 420,
-    "verifyInferenceWrapperTotalTxDataBytes": 740
+    "verifyInferenceWrapperTotalTxDataBytes": 900
   },
   "operations": {
-    "registerAgent": 161016,
+    "registerAgent": 161038,
     "registerModel": 101140,
     "groth16VerifyProofEstimateGas": 242505,
-    "readReputationEstimateGas": 25052,
-    "verifyInference_small": 365756,
-    "verifyInference_medium": 365776,
-    "verifyInference_large": 365752,
-    "recordDisputedOutcome": 32215,
-    "revokeAgent": 31110,
-    "verifyInference_single_baseline": 365744
+    "readReputationEstimateGas": 25085,
+    "verifyInference_small": 374936,
+    "verifyInference_medium": 374976,
+    "verifyInference_large": 374952,
+    "recordDisputedOutcome": 32170,
+    "revokeAgent": 31132,
+    "verifyInference_single_baseline": 374932
   },
   "batchComparison": {
     "N_1": {
       "count": 1,
-      "batchTotalGas": 369126,
-      "batchGasPerProof": 369126,
-      "separateSingleTotalGas": 365744,
+      "batchTotalGas": 378392,
+      "batchGasPerProof": 378392,
+      "separateSingleTotalGas": 374932,
       "savingsPct": -0.92,
-      "batchCalldataBytes": 804
+      "batchCalldataBytes": 964
     },
     "N_5": {
       "count": 5,
-      "batchTotalGas": 795824,
-      "batchGasPerProof": 159164.8,
-      "separateSingleTotalGas": 1828720,
-      "savingsPct": 56.48,
-      "batchCalldataBytes": 3748
+      "batchTotalGas": 836577,
+      "batchGasPerProof": 167315.4,
+      "separateSingleTotalGas": 1874660,
+      "savingsPct": 55.37,
+      "batchCalldataBytes": 4548
     },
     "N_10": {
       "count": 10,
-      "batchTotalGas": 1305585,
-      "batchGasPerProof": 130558.5,
-      "separateSingleTotalGas": 3657440,
-      "savingsPct": 64.3,
-      "batchCalldataBytes": 7428
+      "batchTotalGas": 1385326,
+      "batchGasPerProof": 138532.6,
+      "separateSingleTotalGas": 3749320,
+      "savingsPct": 63.05,
+      "batchCalldataBytes": 9028
     }
   }
 }

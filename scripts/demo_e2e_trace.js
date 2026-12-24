@@ -147,6 +147,8 @@ print(json.dumps({
   const [pA, pB, pC, pubSignals] = JSON.parse(`[${raw}]`);
   const digest = await verifier.computeTaskAuthDigest(agentId, 1, cTheta, cX, taskIdStr, nonceStr, 0);
   const requesterSig = await requester.signMessage(ethers.getBytes(digest));
+  const endorseDigest = await verifier.computeAgentEndorsementDigest(digest, cY);
+  const agentSig = await agentOwner.signMessage(ethers.getBytes(endorseDigest));
 
   const tx = await verifier.verifyInference({
     agentId,
@@ -158,6 +160,7 @@ print(json.dumps({
     expiry: 0,
     requester: requester.address,
     requesterSig,
+    agentSig,
   });
   const rc = await tx.wait();
   const log = rc.logs
@@ -192,6 +195,8 @@ print(json.dumps({
       blockNumber: rc.blockNumber,
       gasUsed: Number(rc.gasUsed),
       taskAuthDigest: digest,
+      agentEndorsementDigest: endorseDigest,
+      agentControllerAddress: agentOwner.address,
       requesterAddress: requester.address,
       eventName: log.name,
       eventAgentId: log.args.agentId,

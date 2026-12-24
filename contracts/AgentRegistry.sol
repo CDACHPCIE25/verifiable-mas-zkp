@@ -201,6 +201,10 @@ contract AgentRegistry {
         return _agents[agentId].exists && _agents[agentId].active;
     }
 
+    function getAgentController(bytes32 agentId) external view returns (address) {
+        return _agents[agentId].controller;
+    }
+
     function getAgent(
         bytes32 agentId
     )

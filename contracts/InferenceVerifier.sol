@@ -21,6 +21,9 @@ contract InferenceVerifier {
         0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
     bytes32 internal constant TASK_AUTH_DOMAIN =
         keccak256("VerifiableMAS-TaskAuth-v1");
+    bytes32 internal constant AGENT_ENDORSE_DOMAIN =
+        keccak256("VerifiableMAS-AgentEndorse-v1");
+    uint256 public constant MAX_BATCH_SIZE = 32;
 
     struct VerifyingKey {
         uint256[2] alpha1;
@@ -41,6 +44,7 @@ contract InferenceVerifier {
         uint256 expiry;        // 0 = no expiry; otherwise block.timestamp <= expiry
         address requester;     // Task initiator authorizing (agentId, modelVersion, c_theta, c_x, task_id, nonce, expiry)
         bytes requesterSig;    // 65-byte EIP-191 ECDSA signature by requester
+        bytes agentSig;        // 65-byte EIP-191 ECDSA endorsement by agent controller over (taskAuthDigest, c_y)
     }
 
     struct BatchAccum {
@@ -54,7 +58,8 @@ contract InferenceVerifier {
     AgentRegistry public immutable registry;
 
     mapping(bytes32 => VerifyingKey) private _verifyingKeys;
-    mapping(bytes32 => mapping(uint256 => bool)) public usedNonces;
+    // Namespaced per (requester, agentId, nonce) to prevent cross-requester nonce griefing
+    mapping(address => mapping(bytes32 => mapping(uint256 => bool))) public usedNonces;
 
     event VerifyingKeySet(bytes32 indexed circuitId);
     event InferenceVerified(
@@ -73,6 +78,7 @@ contract InferenceVerifier {
 
     error NotAdmin();
     error EmptyBatch();
+    error BatchTooLarge();
     error VerifyingKeyNotFound();
     error MixedCircuitBatch();
     error InactiveAgent();
@@ -81,6 +87,7 @@ contract InferenceVerifier {
     error ExpiredTask();
     error ReplayNonce();
     error InvalidRequesterAuthorization();
+    error InvalidAgentEndorsement();
     error InvalidProof();
 
     modifier onlyAdmin() {
@@ -146,6 +153,17 @@ contract InferenceVerifier {
     }
 
     /**
+     * @notice Compute the domain-separated endorsement digest signed by the registered
+     *         agent's controller key, binding agent identity to (taskAuthDigest, c_y).
+     */
+    function computeAgentEndorsementDigest(
+        bytes32 taskAuthDigest,
+        uint256 cY
+    ) public pure returns (bytes32) {
+        return keccak256(abi.encode(AGENT_ENDORSE_DOMAIN, taskAuthDigest, cY));
+    }
+
+    /**
      * @notice Verify a single inference proof, enforce requester authorization,
      *         registry/model/nonce/expiry checks, increment verified successes, and emit event.
      *         Reverts atomically on InvalidProof (rolling back nonce and state updates);
@@ -173,6 +191,7 @@ contract InferenceVerifier {
     function batchVerify(InferenceProof[] calldata proofs) external returns (bool) {
         uint256 n = proofs.length;
         if (n == 0) revert EmptyBatch();
+        if (n > MAX_BATCH_SIZE) revert BatchTooLarge();
 
         bytes32 batchCircuitId = _validateAndConsume(proofs[0]);
         VerifyingKey storage vk = _verifyingKeys[batchCircuitId];
@@ -244,9 +263,16 @@ contract InferenceVerifier {
             revert InvalidRequesterAuthorization();
         }
 
+        // Enforce agent-controller endorsement binding the registered agent key to (taskAuthDigest, c_y)
+        address agentController = registry.getAgentController(proof.agentId);
+        bytes32 endorseDigest = computeAgentEndorsementDigest(digest, proof.pubSignals[2]);
+        if (!_verifyEip191(endorseDigest, agentController, proof.agentSig)) {
+            revert InvalidAgentEndorsement();
+        }
+
         uint256 nonce = proof.pubSignals[4];
-        if (usedNonces[proof.agentId][nonce]) revert ReplayNonce();
-        usedNonces[proof.agentId][nonce] = true;
+        if (usedNonces[proof.requester][proof.agentId][nonce]) revert ReplayNonce();
+        usedNonces[proof.requester][proof.agentId][nonce] = true;
 
         return circuitId;
     }

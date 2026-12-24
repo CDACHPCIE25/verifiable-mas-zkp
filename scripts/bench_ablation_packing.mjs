@@ -54,42 +54,66 @@ function countPoseidonCalls(numElems) {
   return 1 + Math.ceil((m - 16) / 15);
 }
 
-async function benchVariant(label, r1csPath, wasmPath, zkeyPath, vkeyPath, input) {
-  const info = await snarkjs.r1cs.info(r1csPath);
-  const vkey = JSON.parse(fs.readFileSync(vkeyPath, "utf8"));
+async function benchInterleaved(packedCfg, unpackedCfg) {
+  const packedInfo = await snarkjs.r1cs.info(packedCfg.r1csPath);
+  const unpackedInfo = await snarkjs.r1cs.info(unpackedCfg.r1csPath);
+  const packedVkey = JSON.parse(fs.readFileSync(packedCfg.vkeyPath, "utf8"));
+  const unpackedVkey = JSON.parse(fs.readFileSync(unpackedCfg.vkeyPath, "utf8"));
 
-  // Warm-up
-  {
-    const wtns = { type: "mem" };
-    await snarkjs.wtns.calculate(input, wasmPath, wtns);
-    const { proof, publicSignals } = await snarkjs.groth16.prove(zkeyPath, wtns);
-    const ok = await snarkjs.groth16.verify(vkey, publicSignals, proof);
-    if (!ok) throw new Error(`Warm-up failed for ${label}`);
-  }
-
-  const totalTimes = [];
-  const verifyTimes = [];
-  for (let i = 1; i <= TRIALS; i++) {
-    const trialInput = { ...input, task_id: String(20000 + i), nonce: String(i) };
+  async function runOne(cfg, vkey, taskId, nonce) {
+    const trialInput = { ...cfg.input, task_id: String(taskId), nonce: String(nonce) };
     const wtns = { type: "mem" };
     const t0 = performance.now();
-    await snarkjs.wtns.calculate(trialInput, wasmPath, wtns);
-    const { proof, publicSignals } = await snarkjs.groth16.prove(zkeyPath, wtns);
+    await snarkjs.wtns.calculate(trialInput, cfg.wasmPath, wtns);
+    const { proof, publicSignals } = await snarkjs.groth16.prove(cfg.zkeyPath, wtns);
     const t1 = performance.now();
     const ok = await snarkjs.groth16.verify(vkey, publicSignals, proof);
     const t2 = performance.now();
-    if (!ok) throw new Error(`Verification failed on ${label} trial ${i}`);
-    totalTimes.push(t1 - t0);
-    verifyTimes.push(t2 - t1);
+    if (!ok) throw new Error(`Verification failed for ${cfg.label} trial ${nonce}`);
+    return { total: t1 - t0, verify: t2 - t1 };
+  }
+
+  // Two warm-ups per variant
+  for (let w = 0; w < 2; w++) {
+    await runOne(packedCfg, packedVkey, 19000 + w, w + 1);
+    await runOne(unpackedCfg, unpackedVkey, 19500 + w, w + 1);
+  }
+
+  const pTotal = [], pVerify = [], uTotal = [], uVerify = [], ratios = [];
+  for (let i = 1; i <= TRIALS; i++) {
+    let pr, ur;
+    if (i % 2 === 1) {
+      pr = await runOne(packedCfg, packedVkey, 20000 + i, i);
+      ur = await runOne(unpackedCfg, unpackedVkey, 30000 + i, i);
+    } else {
+      ur = await runOne(unpackedCfg, unpackedVkey, 30000 + i, i);
+      pr = await runOne(packedCfg, packedVkey, 20000 + i, i);
+    }
+    pTotal.push(pr.total);
+    pVerify.push(pr.verify);
+    uTotal.push(ur.total);
+    uVerify.push(ur.verify);
+    ratios.push(ur.total / pr.total);
   }
 
   return {
-    variant: label,
-    constraints: info.nConstraints,
-    vars: info.nVars,
-    zkeyBytes: fs.statSync(zkeyPath).size,
-    totalProveMs: summarize(totalTimes),
-    verifyMs: summarize(verifyTimes),
+    packedRes: {
+      variant: packedCfg.label,
+      constraints: packedInfo.nConstraints,
+      vars: packedInfo.nVars,
+      zkeyBytes: fs.statSync(packedCfg.zkeyPath).size,
+      totalProveMs: summarize(pTotal),
+      verifyMs: summarize(pVerify),
+    },
+    unpackedRes: {
+      variant: unpackedCfg.label,
+      constraints: unpackedInfo.nConstraints,
+      vars: unpackedInfo.nVars,
+      zkeyBytes: fs.statSync(unpackedCfg.zkeyPath).size,
+      totalProveMs: summarize(uTotal),
+      verifyMs: summarize(uVerify),
+    },
+    pairedSpeedupMedian: Number(quantile([...ratios].sort((a, b) => a - b), 0.5).toFixed(2)),
   };
 }
 
@@ -146,22 +170,23 @@ async function main() {
     c_y: poseidonCommitStream(poseidon, seed.tags.output, flatY, sigs.rho_y),
   };
 
-  const packedRes = await benchVariant(
-    "packed_8_per_elem",
-    path.join(smallDir, "small.r1cs"),
-    path.join(smallDir, "small_js", "small.wasm"),
-    path.join(smallDir, "small_final.zkey"),
-    path.join(smallDir, "verification_key.json"),
-    packedInput
-  );
-
-  const unpackedRes = await benchVariant(
-    "unpacked_1_per_elem",
-    unpR1cs,
-    unpWasm,
-    unpZkey,
-    unpVkey,
-    unpInput
+  const { packedRes, unpackedRes, pairedSpeedupMedian } = await benchInterleaved(
+    {
+      label: "packed_8_per_elem",
+      r1csPath: path.join(smallDir, "small.r1cs"),
+      wasmPath: path.join(smallDir, "small_js", "small.wasm"),
+      zkeyPath: path.join(smallDir, "small_final.zkey"),
+      vkeyPath: path.join(smallDir, "verification_key.json"),
+      input: packedInput,
+    },
+    {
+      label: "unpacked_1_per_elem",
+      r1csPath: unpR1cs,
+      wasmPath: unpWasm,
+      zkeyPath: unpZkey,
+      vkeyPath: unpVkey,
+      input: unpInput,
+    }
   );
 
   const packedCalls = {
@@ -177,6 +202,7 @@ async function main() {
 
   const out = {
     tier: "small",
+    schedule: "interleaved_alternating_order",
     dims: [4, 8, 4, 2],
     params: flatTheta.length,
     trialsPerVariant: TRIALS,
@@ -194,6 +220,7 @@ async function main() {
     proveSpeedupFactor: Number(
       (unpackedRes.totalProveMs.median / packedRes.totalProveMs.median).toFixed(2)
     ),
+    pairedSpeedupMedian,
   };
 
   const outPath = path.join(REPO_ROOT, "benchmarks", "ablation_packing.json");

@@ -88,7 +88,7 @@ def main() -> None:
     manifest = {
         "repositoryName": "verifiable-mas-zkp",
         "publicUrl": "https://github.com/CDACHPCIE25/verifiable-mas-zkp",
-        "releaseTag": "v1.0.0",
+        "releaseTag": "v1.1.0",
         "toolchain": {
             "circom": "2.2.3 (--O2 optimization)",
             "snarkjs": "0.7.5 (Groth16, BN254 / bn128)",

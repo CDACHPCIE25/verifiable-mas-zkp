@@ -62,14 +62,35 @@ async function signTaskAuth(verifierContract, signer, agentId, modelVersion, pub
   return signer.signMessage(ethers.getBytes(digest));
 }
 
-async function buildSignedProof(verifierContract, signer, agentId, modelVersion, data, expiry = 0) {
-  const requesterSig = await signTaskAuth(
-    verifierContract,
-    signer,
+async function signAgentEndorsement(verifierContract, agentSigner, taskAuthDigest, cY) {
+  const endorseDigest = await verifierContract.computeAgentEndorsementDigest(taskAuthDigest, cY);
+  return agentSigner.signMessage(ethers.getBytes(endorseDigest));
+}
+
+async function buildSignedProof(
+  verifierContract,
+  requesterSigner,
+  agentSigner,
+  agentId,
+  modelVersion,
+  data,
+  expiry = 0
+) {
+  const digest = await verifierContract.computeTaskAuthDigest(
     agentId,
     modelVersion,
-    data.pubSignals,
+    data.pubSignals[0],
+    data.pubSignals[1],
+    data.pubSignals[3],
+    data.pubSignals[4],
     expiry
+  );
+  const requesterSig = await requesterSigner.signMessage(ethers.getBytes(digest));
+  const agentSig = await signAgentEndorsement(
+    verifierContract,
+    agentSigner,
+    digest,
+    data.pubSignals[2]
   );
   return {
     agentId,
@@ -79,8 +100,9 @@ async function buildSignedProof(verifierContract, signer, agentId, modelVersion,
     pC: data.pC,
     pubSignals: data.pubSignals,
     expiry,
-    requester: signer.address,
+    requester: requesterSigner.address,
     requesterSig,
+    agentSig,
   };
 }
 
@@ -230,6 +252,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const proofPayload = await buildSignedProof(
       verifier,
       requester,
+      agentOwner,
       AGENT_ID,
       1,
       smallData,
@@ -297,9 +320,9 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
       await registry.registerModel(agent3, 1, largeData.pubSignals[0], LARGE_CIRCUIT_ID)
     ).wait();
 
-    const pSmall = await buildSignedProof(verifier, requester, AGENT_ID, 1, smallData, 0);
-    const pMed = await buildSignedProof(verifier, requester, agent2, 1, mediumData, 0);
-    const pLarge = await buildSignedProof(verifier, requester, agent3, 1, largeData, 0);
+    const pSmall = await buildSignedProof(verifier, requester, agentOwner, AGENT_ID, 1, smallData, 0);
+    const pMed = await buildSignedProof(verifier, requester, admin, agent2, 1, mediumData, 0);
+    const pLarge = await buildSignedProof(verifier, requester, admin, agent3, 1, largeData, 0);
 
     const rcSmall = await (await verifier.verifyInference(pSmall)).wait();
     const rcMed = await (await verifier.verifyInference(pMed)).wait();
@@ -343,6 +366,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const validForAlpha = await buildSignedProof(
       verifier,
       requester,
+      agentOwner,
       AGENT_ID,
       1,
       smallData,
@@ -409,6 +433,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const validSigned = await buildSignedProof(
       verifier,
       requester,
+      agentOwner,
       AGENT_ID,
       1,
       smallData,
@@ -423,16 +448,23 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
       })
     ).to.be.revertedWithCustomError(verifier, "InvalidProof");
 
-    // 2. Tampered public output commitment c_y (failed verifyInference must NOT increment failures or consume nonce)
+    // 2. Tampered public output commitment c_y (even with agent re-endorsing tampered c_y, pairing check rejects)
     const badPub = [...smallData.pubSignals];
     badPub[2] = (BigInt(badPub[2]) + 1n).toString();
+    const badCyEndorse = await signAgentEndorsement(
+      verifier,
+      agentOwner,
+      await verifier.computeTaskAuthDigest(AGENT_ID, 1, badPub[0], badPub[1], badPub[3], badPub[4], 0),
+      badPub[2]
+    );
     await expect(
       verifier.verifyInference({
         ...validSigned,
         pubSignals: badPub,
+        agentSig: badCyEndorse,
       })
     ).to.be.revertedWithCustomError(verifier, "InvalidProof");
-    expect(await verifier.usedNonces(AGENT_ID, smallData.pubSignals[4])).to.equal(false);
+    expect(await verifier.usedNonces(requester.address, AGENT_ID, smallData.pubSignals[4])).to.equal(false);
     expect((await registry.getAgent(AGENT_ID)).failures).to.equal(0n);
 
     // 3. Unregistered model version
@@ -457,6 +489,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const expiredSigned = await buildSignedProof(
       verifier,
       requester,
+      agentOwner,
       AGENT_ID,
       1,
       smallData,
@@ -483,6 +516,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const unusedSigned = await buildSignedProof(
       verifier,
       requester,
+      agentOwner,
       AGENT_ID,
       1,
       batchProofs.proofs[1], // nonce = 2
@@ -500,7 +534,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const makeSignedBatch = async (agentId, version, proofsSlice) => {
       const out = [];
       for (const p of proofsSlice) {
-        out.push(await buildSignedProof(verifier, requester, agentId, version, p, 0));
+        out.push(await buildSignedProof(verifier, requester, admin, agentId, version, p, 0));
       }
       return out;
     };
@@ -518,12 +552,20 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
       items[badIdx].pubSignals[2] = (
         BigInt(items[badIdx].pubSignals[2]) + 1n
       ).toString();
+      items[badIdx].agentSig = await signAgentEndorsement(
+        verifier,
+        admin,
+        await verifier.computeTaskAuthDigest(
+          agentK, 1, items[badIdx].pubSignals[0], items[badIdx].pubSignals[1], items[badIdx].pubSignals[3], items[badIdx].pubSignals[4], 0
+        ),
+        items[badIdx].pubSignals[2]
+      );
       await expect(verifier.batchVerify(items)).to.be.revertedWithCustomError(
         verifier,
         "InvalidProof"
       );
       // Atomic rollback check: none of the nonces in the reverted batch were consumed
-      expect(await verifier.usedNonces(agentK, items[0].pubSignals[4])).to.equal(false);
+      expect(await verifier.usedNonces(requester.address, agentK, items[0].pubSignals[4])).to.equal(false);
     }
 
     // 2. Mixed verification-key batch (Small + Medium) rejected (distinct agents so nonce doesn't collide)
@@ -537,8 +579,8 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
         MEDIUM_CIRCUIT_ID
       )
     ).wait();
-    const mixedSmall = await buildSignedProof(verifier, requester, AGENT_ID, 1, smallData, 0);
-    const mixedMed = await buildSignedProof(verifier, requester, medBatchAgent, 1, mediumData, 0);
+    const mixedSmall = await buildSignedProof(verifier, requester, agentOwner, AGENT_ID, 1, smallData, 0);
+    const mixedMed = await buildSignedProof(verifier, requester, admin, medBatchAgent, 1, mediumData, 0);
     await expect(verifier.batchVerify([mixedSmall, mixedMed])).to.be.revertedWithCustomError(
       verifier,
       "MixedCircuitBatch"
@@ -553,6 +595,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const dupItem = await buildSignedProof(
       verifier,
       requester,
+      admin,
       dupAgent,
       1,
       batchProofs.proofs[0],
@@ -586,6 +629,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const singleItem = await buildSignedProof(
       verifier,
       requester,
+      agentOwner,
       AGENT_ID,
       1,
       batchProofs.proofs[0],
@@ -610,7 +654,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
 
       const items = [];
       for (const p of batchProofs.proofs.slice(0, count)) {
-        items.push(await buildSignedProof(verifier, requester, batchAgent, 1, p, 0));
+        items.push(await buildSignedProof(verifier, requester, admin, batchAgent, 1, p, 0));
       }
 
       const tx = await verifier.batchVerify(items);
@@ -639,7 +683,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     const makeSignedBatch = async (agentId, version, proofsSlice, expiry = 0, signer = requester) => {
       const out = [];
       for (const p of proofsSlice) {
-        out.push(await buildSignedProof(verifier, signer, agentId, version, p, expiry));
+        out.push(await buildSignedProof(verifier, signer, admin, agentId, version, p, expiry));
       }
       return out;
     };
@@ -657,11 +701,19 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
       items[badIdx].pubSignals[2] = (
         BigInt(items[badIdx].pubSignals[2]) + 1n
       ).toString();
+      items[badIdx].agentSig = await signAgentEndorsement(
+        verifier,
+        admin,
+        await verifier.computeTaskAuthDigest(
+          agentK, 1, items[badIdx].pubSignals[0], items[badIdx].pubSignals[1], items[badIdx].pubSignals[3], items[badIdx].pubSignals[4], 0
+        ),
+        items[badIdx].pubSignals[2]
+      );
       await expect(verifier.batchVerify(items)).to.be.revertedWithCustomError(
         verifier,
         "InvalidProof"
       );
-      expect(await verifier.usedNonces(agentK, items[0].pubSignals[4])).to.equal(false);
+      expect(await verifier.usedNonces(requester.address, agentK, items[0].pubSignals[4])).to.equal(false);
     }
 
     // 2. Previously consumed nonce inside a batch
@@ -670,7 +722,7 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
     await (
       await registry.registerModel(usedAgent, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)
     ).wait();
-    const first = await buildSignedProof(verifier, requester, usedAgent, 1, batchProofs.proofs[0], 0);
+    const first = await buildSignedProof(verifier, requester, admin, usedAgent, 1, batchProofs.proofs[0], 0);
     await (await verifier.verifyInference(first)).wait();
     const withUsed = await makeSignedBatch(usedAgent, 1, batchProofs.proofs.slice(0, 3));
     await expect(verifier.batchVerify(withUsed)).to.be.revertedWithCustomError(
@@ -705,10 +757,99 @@ describe("AgentRegistry & InferenceVerifier (Real BN254 Groth16 + TaskAuth)", fu
       await registry.registerModel(expAgent, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)
     ).wait();
     const expBatch = await makeSignedBatch(expAgent, 1, batchProofs.proofs.slice(0, 3));
-    expBatch[1] = await buildSignedProof(verifier, requester, expAgent, 1, batchProofs.proofs[1], 1);
+    expBatch[1] = await buildSignedProof(verifier, requester, admin, expAgent, 1, batchProofs.proofs[1], 1);
     await expect(verifier.batchVerify(expBatch)).to.be.revertedWithCustomError(
       verifier,
       "ExpiredTask"
     );
+  });
+
+  it("enforces agent endorsement over (d_auth, c_y), requester-scoped nonces, MAX_BATCH_SIZE, and randomized state invariants", async function () {
+    await registerDefaultAgentAndModels();
+    const valid = await buildSignedProof(verifier, requester, agentOwner, AGENT_ID, 1, batchProofs.proofs[0], 0);
+
+    // 1. Wrong agent key signing endorsement rejected
+    const wrongAgentSig = await signAgentEndorsement(
+      verifier,
+      attacker,
+      await verifier.computeTaskAuthDigest(
+        AGENT_ID, 1, valid.pubSignals[0], valid.pubSignals[1], valid.pubSignals[3], valid.pubSignals[4], 0
+      ),
+      valid.pubSignals[2]
+    );
+    await expect(
+      verifier.verifyInference({ ...valid, agentSig: wrongAgentSig })
+    ).to.be.revertedWithCustomError(verifier, "InvalidAgentEndorsement");
+
+    // 2. Valid agent key signing a different c_y rejected
+    const wrongCySig = await signAgentEndorsement(
+      verifier,
+      agentOwner,
+      await verifier.computeTaskAuthDigest(
+        AGENT_ID, 1, valid.pubSignals[0], valid.pubSignals[1], valid.pubSignals[3], valid.pubSignals[4], 0
+      ),
+      (BigInt(valid.pubSignals[2]) + 1n).toString()
+    );
+    await expect(
+      verifier.verifyInference({ ...valid, agentSig: wrongCySig })
+    ).to.be.revertedWithCustomError(verifier, "InvalidAgentEndorsement");
+
+    // 3. Cross-requester nonce isolation: attacker using same (agentId, nonce) succeeds independently
+    await (await verifier.verifyInference(valid)).wait();
+    const otherRequesterProof = await buildSignedProof(
+      verifier,
+      attacker,
+      agentOwner,
+      AGENT_ID,
+      1,
+      batchProofs.proofs[0],
+      0
+    );
+    await (await verifier.verifyInference(otherRequesterProof)).wait();
+    expect((await registry.getAgent(AGENT_ID)).successes).to.equal(2n);
+
+    // 4. MAX_BATCH_SIZE cap enforced
+    const oversized = Array.from({ length: 33 }, () => valid);
+    await expect(verifier.batchVerify(oversized)).to.be.revertedWithCustomError(
+      verifier,
+      "BatchTooLarge"
+    );
+
+    // 5. Randomized invariant fuzz (25 seeded actions over valid/invalid/replay proofs)
+    let seed = 1337;
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed;
+    };
+    const invAgent = ethers.keccak256(ethers.toUtf8Bytes("agent-invariant"));
+    await (await registry.connect(agentOwner).registerAgent(invAgent, PUBKEY_HASH, ["inference"])).wait();
+    await (await registry.connect(agentOwner).registerModel(invAgent, 1, batchProofs.c_theta, SMALL_CIRCUIT_ID)).wait();
+    let expectedSuccesses = 0n;
+    const usedSet = new Set();
+    for (let step = 0; step < 25; step++) {
+      const idx = nextRand() % 10;
+      const mode = nextRand() % 4; // 0,1 = valid; 2 = bad agentSig; 3 = bad proof
+      const item = await buildSignedProof(verifier, requester, agentOwner, invAgent, 1, batchProofs.proofs[idx], 0);
+      const key = `${requester.address}:${idx}`;
+      if (mode === 2) {
+        item.agentSig = wrongAgentSig;
+        await expect(verifier.verifyInference(item)).to.be.revertedWithCustomError(verifier, "InvalidAgentEndorsement");
+      } else if (mode === 3) {
+        item.pA = [(BigInt(item.pA[0]) + 1n).toString(), item.pA[1]];
+        await expect(verifier.verifyInference(item)).to.be.reverted;
+      } else if (usedSet.has(key)) {
+        await expect(verifier.verifyInference(item)).to.be.revertedWithCustomError(verifier, "ReplayNonce");
+      } else {
+        await (await verifier.verifyInference(item)).wait();
+        usedSet.add(key);
+        expectedSuccesses += 1n;
+      }
+      const rec = await registry.getAgent(invAgent);
+      expect(rec.successes).to.equal(expectedSuccesses);
+      expect(rec.failures).to.equal(0n);
+      const score = await registry.getReputationScore(invAgent);
+      expect(score).to.be.gte(0n);
+      expect(score).to.be.lte(100n);
+    }
   });
 });

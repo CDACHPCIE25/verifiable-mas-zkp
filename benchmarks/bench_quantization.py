@@ -67,12 +67,19 @@ def evaluate_iris_small() -> dict:
     quant_correct = 0
     agreement = 0
     abs_errors = []
+    margins_f = []
+    margins_q = []
 
     for x_row, label in zip(X_test_s, y_test):
         x_q = quantize_array(x_row)
         y_f = forward_float32(x_row, wf, bf)
         tr = forward_fixed_point(x_q, qw, qb, dims)
         y_q = dequantize_array(tr.output)
+
+        sf = np.sort(y_f)
+        sq = np.sort(y_q)
+        margins_f.append(float(sf[-1] - sf[-2]))
+        margins_q.append(float(sq[-1] - sq[-2]))
 
         pred_f = int(np.argmax(y_f))
         pred_q = int(np.argmax(y_q))
@@ -99,6 +106,10 @@ def evaluate_iris_small() -> dict:
         "predictionAgreement": round(agreement / n_test, 4),
         "meanMaxAbsError": round(float(np.mean(abs_errors)), 6),
         "maxAbsError": round(float(np.max(abs_errors)), 6),
+        "meanLogitMarginFloat32": round(float(np.mean(margins_f)), 4),
+        "minLogitMarginFloat32": round(float(np.min(margins_f)), 4),
+        "meanLogitMarginFixedPoint": round(float(np.mean(margins_q)), 4),
+        "minLogitMarginFixedPoint": round(float(np.min(margins_q)), 4),
     }
 
 
@@ -147,6 +158,8 @@ def evaluate_synthetic_tiers(n_samples: int = 100) -> dict:
         _, wf, bf = build_synthetic_tier_weights(tier, seed=42)
         qw, qb = quantize_mlp_params(wf, bf)
         max_errs = []
+        margins_f = []
+        margins_q = []
         arg_agree = 0
         for _ in range(n_samples):
             x_f = rng.uniform(-1.5, 1.5, size=(dims[0],)).astype(np.float32)
@@ -155,6 +168,10 @@ def evaluate_synthetic_tiers(n_samples: int = 100) -> dict:
             tr = forward_fixed_point(x_q, qw, qb, dims)
             y_q = dequantize_array(tr.output)
             max_errs.append(float(np.max(np.abs(y_f - y_q))))
+            sf = np.sort(y_f)
+            sq = np.sort(y_q)
+            margins_f.append(float(sf[-1] - sf[-2]))
+            margins_q.append(float(sq[-1] - sq[-2]))
             if int(np.argmax(y_f)) == int(np.argmax(y_q)):
                 arg_agree += 1
         out[tier] = {
@@ -164,6 +181,11 @@ def evaluate_synthetic_tiers(n_samples: int = 100) -> dict:
             "meanMaxAbsError": round(float(np.mean(max_errs)), 6),
             "p95MaxAbsError": round(float(np.percentile(max_errs, 95)), 6),
             "worstMaxAbsError": round(float(np.max(max_errs)), 6),
+            "meanLogitMarginFloat32": round(float(np.mean(margins_f)), 4),
+            "medianLogitMarginFloat32": round(float(np.median(margins_f)), 4),
+            "minLogitMarginFloat32": round(float(np.min(margins_f)), 4),
+            "meanLogitMarginFixedPoint": round(float(np.mean(margins_q)), 4),
+            "minLogitMarginFixedPoint": round(float(np.min(margins_q)), 4),
         }
     return out
 

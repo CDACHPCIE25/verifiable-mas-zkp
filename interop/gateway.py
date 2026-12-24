@@ -61,7 +61,7 @@ class NonceReplayGuard:
             self._seen.clear()
 
 
-def create_app(enforce_replay: bool = True) -> FastAPI:
+def create_app(enforce_replay: bool = True, enable_sig_check: bool = True) -> FastAPI:
     app = FastAPI(
         title="Verifiable MAS Interoperability Gateway",
         version="0.1.0",
@@ -100,7 +100,7 @@ def create_app(enforce_replay: bool = True) -> FastAPI:
                 detail=f"Envelope expired (expiry={envelope.expiry}, now={now})",
             )
 
-        if not verify_envelope_signature(envelope):
+        if enable_sig_check and not verify_envelope_signature(envelope):
             raise HTTPException(
                 status_code=401,
                 detail="Invalid ECDSA secp256k1 envelope signature",
@@ -145,7 +145,7 @@ def create_app(enforce_replay: bool = True) -> FastAPI:
         except InteropError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-        if not verify_envelope_signature(envelope):
+        if enable_sig_check and not verify_envelope_signature(envelope):
             raise HTTPException(status_code=401, detail="Invalid signature")
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0

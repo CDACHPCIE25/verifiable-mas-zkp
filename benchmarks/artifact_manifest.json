@@ -1,7 +1,7 @@
 {
   "repositoryName": "verifiable-mas-zkp",
   "publicUrl": "https://github.com/CDACHPCIE25/verifiable-mas-zkp",
-  "releaseTag": "v1.0.0",
+  "releaseTag": "v1.1.0",
   "toolchain": {
     "circom": "2.2.3 (--O2 optimization)",
     "snarkjs": "0.7.5 (Groth16, BN254 / bn128)",
@@ -17,7 +17,7 @@
   },
   "sourceInventory": {
     "totalFiles": 31,
-    "totalNonEmptyLoc": 5119,
+    "totalNonEmptyLoc": 5421,
     "byCategory": {
       "circom": {
         "files": 5,
@@ -32,7 +32,7 @@
       },
       "solidity": {
         "files": 2,
-        "nonEmptyLoc": 679,
+        "nonEmptyLoc": 706,
         "paths": [
           "contracts/AgentRegistry.sol",
           "contracts/InferenceVerifier.sol"
@@ -40,7 +40,7 @@
       },
       "ml_and_scripts": {
         "files": 11,
-        "nonEmptyLoc": 1284,
+        "nonEmptyLoc": 1316,
         "paths": [
           "python_ref/__init__.py",
           "python_ref/quantized_mlp.py",
@@ -67,7 +67,7 @@
       },
       "benchmarks": {
         "files": 6,
-        "nonEmptyLoc": 1179,
+        "nonEmptyLoc": 1288,
         "paths": [
           "benchmarks/bench_interop.py",
           "benchmarks/bench_quantization.py",
@@ -79,7 +79,7 @@
       },
       "tests": {
         "files": 3,
-        "nonEmptyLoc": 923,
+        "nonEmptyLoc": 1057,
         "paths": [
           "tests/contracts/VerifiableInference.test.js",
           "tests/test_interop.py",
@@ -110,12 +110,12 @@
       "sha256": "a7f9d6666b5a741b88a10b8f416236e7d590f2191e1fe57532ecf096f1486f60"
     },
     "contracts/AgentRegistry.sol": {
-      "bytes": 7868,
-      "sha256": "1433ba82ec09db81e562c5d63aabdd99b344fd816c0bcf8e109e14c71e264246"
+      "bytes": 8002,
+      "sha256": "86c4f3a14912cf925493baf742d5543ab7662cbd4b851ba71f9f1d6406740630"
     },
     "contracts/InferenceVerifier.sol": {
-      "bytes": 17205,
-      "sha256": "19948aa90cbf53e28179e2deaee8091f5a48546467d333fc699d35c9776d2a69"
+      "bytes": 18563,
+      "sha256": "fa032854f5c755dce01a2f434f2f4c706c117e6dbfe2da77479b27a7a7a46c0d"
     },
     "contracts/Groth16Verifier.sol": {
       "bytes": 8613,
@@ -138,8 +138,8 @@
       "sha256": "b6889c5c68bf24142f98cee4d9120dad68aabc1a3473c2f0abd7a239d3486aae"
     },
     "build/small_unpacked/verification_key.json": {
-      "bytes": 3934,
-      "sha256": "241597018b777b717816ec6224b0998af9c1458351ff4f0a45e8584446850ffb"
+      "bytes": 3935,
+      "sha256": "5f664d2fcaead7387cfa658c18b6764cd2334d91c567386303a912019d8ae3b5"
     }
   }
 }

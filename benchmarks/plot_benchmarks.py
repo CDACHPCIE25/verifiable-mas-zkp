@@ -66,7 +66,7 @@ def plot_architecture() -> str:
             "#6c5b7b",
             "#f1edf5",
             "Layer 4: Smart Contract Verification & Trust Layer (Local EVM)",
-            "AgentRegistry  |  InferenceVerifier (TaskAuth EIP-191 + Batch Groth16)  |  Reputation",
+            "AgentRegistry  |  InferenceVerifier (TaskAuth + AgentEndorse EIP-191 + Batch)  |  Task Counter",
         ),
         (
             5.5,
@@ -336,21 +336,21 @@ def plot_gas_and_interop(gas_json: dict, interop_json: dict) -> str:
     for bar, top_y in zip(b1, direct_p75):
         ax2.text(
             bar.get_x() + bar.get_width() / 2.0 - 0.03,
-            top_y + 0.35,
+            top_y + 0.28,
             f"{bar.get_height():.2f}",
             ha="center",
             va="bottom",
-            fontsize=6.4,
+            fontsize=6.1,
         )
     for bar, top_y, p in zip(b2, gw_p75, pairs):
-        delta = interop_json["overheadSummary"][p]["deltaTransMs"]
+        delta = interop_json["overheadSummary"][p]["pairedMedianDeltaMs"]
         ax2.text(
-            bar.get_x() + bar.get_width() / 2.0 + 0.03,
-            top_y + 0.35,
+            bar.get_x() + bar.get_width() / 2.0 + 0.05,
+            top_y + 1.15,
             f"{bar.get_height():.2f}\n({delta:+.2f})",
             ha="center",
             va="bottom",
-            fontsize=6.4,
+            fontsize=6.0,
             color="#1b6b61",
             fontweight="bold",
         )

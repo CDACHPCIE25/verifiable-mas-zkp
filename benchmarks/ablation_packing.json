@@ -1,5 +1,6 @@
 {
   "tier": "small",
+  "schedule": "interleaved_alternating_order",
   "dims": [
     4,
     8,
@@ -30,15 +31,15 @@
     "zkeyBytes": 2570081,
     "totalProveMs": {
       "n": 30,
-      "median": 415.802,
-      "iqr": 51.454,
-      "p95": 530.611
+      "median": 502.304,
+      "iqr": 140.007,
+      "p95": 860.501
     },
     "verifyMs": {
       "n": 30,
-      "median": 14.864,
-      "iqr": 3.152,
-      "p95": 20.966
+      "median": 17.506,
+      "iqr": 5.873,
+      "p95": 29.554
     }
   },
   "unpacked": {
@@ -48,18 +49,19 @@
     "zkeyBytes": 7967537,
     "totalProveMs": {
       "n": 30,
-      "median": 747.749,
-      "iqr": 33.75,
-      "p95": 813.426
+      "median": 1057.937,
+      "iqr": 164.888,
+      "p95": 1644.771
     },
     "verifyMs": {
       "n": 30,
-      "median": 14.538,
-      "iqr": 2.929,
-      "p95": 19.176
+      "median": 19.101,
+      "iqr": 3.572,
+      "p95": 31.466
     }
   },
   "constraintReductionAbsolute": 3174,
   "constraintReductionPct": 48.64,
-  "proveSpeedupFactor": 1.8
+  "proveSpeedupFactor": 2.11,
+  "pairedSpeedupMedian": 2.08
 }

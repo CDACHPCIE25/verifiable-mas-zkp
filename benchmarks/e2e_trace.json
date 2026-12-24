@@ -15,8 +15,8 @@
   },
   "gatewayStep": {
     "httpStatus": 200,
-    "canonicalDigest": "0x1097ba998828321935b468a37d359b22448e7ae568ef862f1c14cbc089f909e1",
-    "translatedCanonicalDigest": "0x1097ba998828321935b468a37d359b22448e7ae568ef862f1c14cbc089f909e1",
+    "canonicalDigest": "0x40134688c1bba32aa03b52ebcedc0760db39b35b5a7ca99637a03c33ba421822",
+    "translatedCanonicalDigest": "0x40134688c1bba32aa03b52ebcedc0760db39b35b5a7ca99637a03c33ba421822",
     "digestMatch": true,
     "sourceProtocol": "mcp",
     "targetProtocol": "a2a",
@@ -40,8 +40,8 @@
             "recipient_id": "agent-beta-02",
             "task_id": 1001,
             "nonce": 1,
-            "created_at": 1798021382,
-            "expiry": 1798024982,
+            "created_at": 1798105941,
+            "expiry": 1798109541,
             "source_protocol": "mcp",
             "capability": "mlp_small_inference",
             "content_type": "application/json",
@@ -55,7 +55,7 @@
             "verification_status": "pending",
             "tx_ref": null,
             "signer_address": "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23",
-            "signature": "0xfadd7c140b2762fca3472a6b76d6bf86da28b33db38863a9de9a96465964b8036a55ca025cf4b6e3a43013bf84c658860429d02a0994cf48093377e555de0f701b"
+            "signature": "0xed994313485c3aadc0bd53d25b0e41903a7b593f9f4c827878b46830f4083893430ef85cbf71fcdf8db8577675722d29a2d37a60a51c06224c4e1bdacc2dbf041b"
           }
         }
       }
@@ -94,8 +94,8 @@
               "recipient_id": "agent-beta-02",
               "task_id": 1001,
               "nonce": 1,
-              "created_at": 1798021382,
-              "expiry": 1798024982,
+              "created_at": 1798105941,
+              "expiry": 1798109541,
               "source_protocol": "mcp",
               "capability": "mlp_small_inference",
               "content_type": "application/json",
@@ -109,7 +109,7 @@
               "verification_status": "pending",
               "tx_ref": null,
               "signer_address": "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23",
-              "signature": "0xfadd7c140b2762fca3472a6b76d6bf86da28b33db38863a9de9a96465964b8036a55ca025cf4b6e3a43013bf84c658860429d02a0994cf48093377e555de0f701b"
+              "signature": "0xed994313485c3aadc0bd53d25b0e41903a7b593f9f4c827878b46830f4083893430ef85cbf71fcdf8db8577675722d29a2d37a60a51c06224c4e1bdacc2dbf041b"
             }
           }
         }
@@ -121,10 +121,12 @@
     "network": "Hardhat local EVM (chainId 31337)",
     "registryAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
     "verifierAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-    "txHash": "0xf566987fd9c71566c6d7bb3702364339f51160e84ee4e3f047c09c1b7e65f09f",
+    "txHash": "0x5b040a35419c2f7f59a274b3edd23a63558101ae778dfc6c8f6ac2fa37158231",
     "blockNumber": 7,
-    "gasUsed": 365744,
+    "gasUsed": 374900,
     "taskAuthDigest": "0x919b127e2aac7eae3882486d7086e42bfca07b9965eddd1fafc5f5bf9dfb353b",
+    "agentEndorsementDigest": "0x50dab0a3068774b9e503bb2bfa0355e8ef64b77c436aaccad1dd94129ad6cb50",
+    "agentControllerAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
     "requesterAddress": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
     "eventName": "InferenceVerified",
     "eventAgentId": "0xa54acb1575586640a649fdbbfa323e2e7731108ba09a3c7804e89843f0956880",

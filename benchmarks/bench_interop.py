@@ -105,13 +105,97 @@ def _paired_bootstrap_ci(
     p75 = float(np.percentile(diffs, 75))
     ci_low = float(np.percentile(boot_meds, 2.5))
     ci_high = float(np.percentile(boot_meds, 97.5))
+    sd = float(np.std(diffs, ddof=1)) if n > 1 else 0.0
+    mde_80 = 2.80 * sd / np.sqrt(n) if n > 0 else 0.0
     return {
         "pairedMedianDeltaMs": round(med, 3),
         "pairedIqrMs": round(p75 - p25, 3),
+        "pairedStdMs": round(sd, 3),
+        "minDetectableEffect80PctMs": round(float(mde_80), 3),
         "bootstrapCi95LowMs": round(ci_low, 3),
         "bootstrapCi95HighMs": round(ci_high, 3),
         "spansZero": bool(ci_low <= 0.0 <= ci_high),
     }
+
+
+def _microbench_translation_only(n_trials: int = 1000) -> dict:
+    """Measure pure in-process translation cost (from_wire + CapabilityMatrix + to_wire) in microseconds."""
+    from interop.adapters import CapabilityMatrix
+    matrix = CapabilityMatrix()
+    out = {}
+    for s, d in CROSS_PAIRS:
+        label = f"{s}->{d}"
+        wire_msg = _make_wire_message(s, d, nonce=80000)
+        src_ad = get_adapter(s)
+        dst_ad = get_adapter(d)
+        for _ in range(50):
+            env = src_ad.from_wire(wire_msg, target_protocol=d)
+            prof = matrix.assert_compatible(env, d, None)
+            _ = dst_ad.to_wire(env, version=prof.version)
+        us_vals = []
+        for _ in range(n_trials):
+            t0 = time.perf_counter_ns()
+            env = src_ad.from_wire(wire_msg, target_protocol=d)
+            prof = matrix.assert_compatible(env, d, None)
+            _ = dst_ad.to_wire(env, version=prof.version)
+            us_vals.append((time.perf_counter_ns() - t0) / 1000.0)
+        arr = np.asarray(us_vals, dtype=np.float64)
+        out[label] = {
+            "n": n_trials,
+            "medianUs": round(float(np.percentile(arr, 50)), 2),
+            "iqrUs": round(float(np.percentile(arr, 75) - np.percentile(arr, 25)), 2),
+            "p95Us": round(float(np.percentile(arr, 95)), 2),
+        }
+    return out
+
+
+def _bench_sig_off_http(trials: int = 100) -> dict:
+    """Run paired interleaved HTTP benchmark with ECDSA verification disabled to isolate HTTP + translation cost."""
+    port = _free_port()
+    base_url = f"http://127.0.0.1:{port}"
+    app = create_app(enforce_replay=False, enable_sig_check=False)
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    native_lat: Dict[ProtocolName, List[float]] = {p: [] for p in PROTOCOLS}
+    gw_lat: Dict[str, List[float]] = {f"{s}->{d}": [] for s, d in CROSS_PAIRS}
+    with httpx.Client(base_url=base_url, timeout=5.0) as client:
+        for _ in range(50):
+            try:
+                if client.get("/health").status_code == 200:
+                    break
+            except Exception:
+                time.sleep(0.05)
+        native_msgs = {p: _make_wire_message(p, p, nonce=600 + i) for i, p in enumerate(PROTOCOLS)}
+        pair_msgs = {f"{s}->{d}": _make_wire_message(s, d, nonce=700 + i) for i, (s, d) in enumerate(CROSS_PAIRS)}
+        for _ in range(20):
+            for p in PROTOCOLS:
+                client.post(f"/native/{p}", json={"message": native_msgs[p]})
+            for s, d in CROSS_PAIRS:
+                client.post("/translate", json={"source_protocol": s, "target_protocol": d, "message": pair_msgs[f"{s}->{d}"], "check_replay": False})
+        for _ in range(trials):
+            for p in PROTOCOLS:
+                t0 = time.perf_counter()
+                client.post(f"/native/{p}", json={"message": native_msgs[p]})
+                native_lat[p].append((time.perf_counter() - t0) * 1000.0)
+            for s, d in CROSS_PAIRS:
+                lbl = f"{s}->{d}"
+                t0 = time.perf_counter()
+                client.post("/translate", json={"source_protocol": s, "target_protocol": d, "message": pair_msgs[lbl], "check_replay": False})
+                gw_lat[lbl].append((time.perf_counter() - t0) * 1000.0)
+    server.should_exit = True
+    thread.join(timeout=3.0)
+    res = {}
+    for s, d in CROSS_PAIRS:
+        lbl = f"{s}->{d}"
+        paired = _paired_bootstrap_ci(gw_lat[lbl], native_lat[s])
+        res[lbl] = {
+            "directMedianMs": round(float(np.median(native_lat[s])), 3),
+            "gatewayMedianMs": round(float(np.median(gw_lat[lbl])), 3),
+            **paired,
+        }
+    return res
 
 
 def _verify_all_16_pairs(client: httpx.Client) -> dict:
@@ -315,6 +399,11 @@ def main(trials: int = 100) -> None:
 
     all_native_meds = [v["median"] for v in native_stats.values()]
     all_gw_meds = [v["median"] for v in gateway_stats.values()]
+    pooled_native = [v for vals in native_latencies.values() for v in vals]
+    pooled_gw = [v for vals in gateway_latencies.values() for v in vals]
+
+    translation_micro = _microbench_translation_only(1000)
+    sig_off_http = _bench_sig_off_http(trials)
 
     csv_path = os.path.join(REPO_ROOT, "benchmarks", "interop_trials.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
@@ -331,6 +420,10 @@ def main(trials: int = 100) -> None:
         "overheadSummary": overhead_by_pair,
         "overallMedianDirectMs": round(float(np.median(all_native_meds)), 3),
         "overallMedianGatewayMs": round(float(np.median(all_gw_meds)), 3),
+        "pooledMedianDirectMs": round(float(np.median(pooled_native)), 3),
+        "pooledMedianGatewayMs": round(float(np.median(pooled_gw)), 3),
+        "translationOnlyMicrobench": translation_micro,
+        "signatureOffHttpAblation": sig_off_http,
         "concurrentThroughput": throughput,
     }
     json_path = os.path.join(REPO_ROOT, "benchmarks", "interop_summary.json")
