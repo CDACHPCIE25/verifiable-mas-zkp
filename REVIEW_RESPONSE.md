@@ -1,6 +1,8 @@
-# Peer-Review Response & Action Log (`verifiable-mas-zkp` / `access.tex`)
+# Peer-Review Response & Action Log (`verifiable-mas-zkp` / `Verifiable_MAS_ZKP.tex`)
 
-This document tracks every technical, empirical, layout, citation, and editorial issue raised across both independent reviews of the 14-page `access.pdf`, with exact status and supporting artifact paths.
+> **Note:** Sections 1–5 below preserve the historical `v1.0.0` (`963a654`) audit trail. See **Section 6** at the bottom and [`README.md`](README.md) for the current **`v1.1.0` (`9dd0870`)** public release, updated authorship (**Prabhat Karlekar**, **Puneet Bakshi**, **Pradyumna Munjewar**, **Rishi Tirpude**, **Vinodh Kumar M**), and refreshed benchmarks.
+
+This document tracks every technical, empirical, layout, citation, and editorial issue raised across the internal/independent reviews, with exact status and supporting artifact paths.
 
 Legend: **Fixed in Code** | **Measured** | **Updated in Paper** | **Requires Human Author Action**
 
@@ -74,4 +76,20 @@ Legend: **Fixed in Code** | **Measured** | **Updated in Paper** | **Requires Hum
 | Authorship transition & public GitHub push | **Requires Human Author Action** | Confirm internally with former collaborators, verify `CDACHPCIE25/verifiable-mas-zkp` is created public, and run `git push -u origin main --tags`. |
 | Consolidated AI disclosure & factual Appendix A | **Updated in Paper** | Replaced repetitive drafting lines with one transparent disclosure in Acknowledgment; rewrote Appendix A as factual Artifact Manifest. |
 | `VOLUME 11, 2023` footer | **Template default** | Hard-coded inside `ieeeaccess.cls`; IEEE production replaces volume/year/DOI upon acceptance. |
-| Institutional support confirmation, author degrees/ORCIDs/photos, optional Sepolia deploy | **Requires Human Author Action** | Explicitly marked as author-supplied items; do not fabricate. |
+| Institutional support confirmation, author degrees/ORCIDs/photos, optional Sepolia deploy | **Completed / Deferred** | C-DAC, Pune HPC I&E Group affiliation confirmed; optional Sepolia deploy deferred. |
+
+---
+
+## 6. Release `v1.1.0` (`9dd0870`) — Peer-Review Hardening & Final Submission State
+
+| Item | Status | Evidence / Notes |
+| --- | --- | --- |
+| Agent-controller output endorsement (`agentSig`) | **Fixed in Code / Tested** | Added `getAgentController` in `contracts/AgentRegistry.sol` and `computeAgentEndorsementDigest(taskAuthDigest, cY)` (`InvalidAgentEndorsement`) in `contracts/InferenceVerifier.sol`. |
+| Requester-scoped nonces & `MAX_BATCH_SIZE` | **Fixed in Code / Tested** | Namespaced `usedNonces[requester][agentId][nonce]` (prevents cross-requester nonce griefing) and enforced `MAX_BATCH_SIZE = 32` (`BatchTooLarge`). |
+| Expanded tests & randomized invariant check | **Verified** | **37 automated tests** (`8/8` Hardhat Mocha incl. wrong-agent/wrong-`c_y` endorsement, nonce isolation, `BatchTooLarge`, and 25-step seeded randomized invariant check + `29/29` `pytest`) + `12` negative tampering checks + 3-tier opening checks. |
+| Updated gas receipts & E2E trace (`dual EIP-191`) | **Measured** | `verifyInference` `374,932–374,976` gas (`900 B` wrapper tx); `batchVerify(5)` `836,577` (`55.37%` saved); `batchVerify(10)` `1,385,326` (`138,532.6/proof`, **`63.05%` saved**); E2E trace tx `0x5b040a35...158231` (**`374,900` gas**, `matchesEventCy: true`). |
+| Interleaved packing ablation & logit margins | **Measured** | `scripts/bench_ablation_packing.mjs` interleaved alternating order: `502.30 ms` vs. `1,057.94 ms` (**`2.11x`** ratio / **`2.08x`** paired; `-48.64%` R1CS, `3.10x` zkey, `6x` `c_theta` calls). `benchmarks/bench_quantization.py` added logit margins (Iris `10.16 / 5.75`; synthetic min `0.0013 / 0.0046 / 0.0004`). |
+| Interop microbenchmark, sig-off ablation & MDE | **Measured** | Pure translation **`20.4–21.9 µs`** (`N=1,000`/pair); sig-off HTTP **`2.99–3.24 ms`**; full-HTTP pooled medians **`12.972 / 13.530 ms`** (MDE `1.01–1.20 ms`); throughput **`53.64 req/s`** (`0` failures). |
+| Reputation reframed as verified-task counter | **Updated in Paper / README** | Explicitly noted self-issuance cost (~`\$679` for `R=99` at batch-10 gas; cents on an L2); staked/decaying requester reputation parked in future work. |
+| Bibliography & manuscript polish (`Verifiable_MAS_ZKP.tex`) | **Updated in Paper** | **38 sequential references** (`[eip2537]` authors fixed to Vlasov, Olson, Stokes, Sanso; pages added for `zkCNN`, `Mystique`, `Nova`, `Beta`; added `ZKML`, `zkLLM`, `ERC-8004`, `DAO-Agent`); neutral Tables 1–2; analytical EIP-2537 pairing-gas note; Enago IEEE-style edits (`nonzero`, `noninteractive`, `nonempty`, `submillisecond`, `multilayer`, etc.); **16 pages**, `0` body overflows. |
+| Final 5-author list & public release | **Completed** | **Prabhat Karlekar** *(Corresponding Author, `kprabhat@cdac.in`)*, **Puneet Bakshi**, **Pradyumna Munjewar**, **Rishi Tirpude**, and **Vinodh Kumar M** — HPC I&E Group, C-DAC, Pune. Code/logs pushed live to GitHub (`v1.1.0`, commit `9dd0870`). |
